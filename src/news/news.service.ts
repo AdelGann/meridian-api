@@ -4,9 +4,11 @@ import {
   OnModuleInit,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { Prisma } from "@prisma/client";
 import { XMLParser } from "fast-xml-parser";
 import { PrismaService } from "../prisma/prisma.service";
 import {
+  ASSET_KEYWORDS,
   FEEDS,
   aggregateSentiment,
   analyzeSentiment,
@@ -195,14 +197,40 @@ export class NewsService implements OnModuleInit, OnModuleDestroy {
     const safeDays = Math.min(90, Math.max(1, Math.trunc(Number(days) || 7)));
     const safeLimit = Math.min(200, Math.max(1, Math.trunc(Number(limit) || 60)));
     const code = this.symbolCode(symbol);
-    const rows = await this.prisma.news.findMany({
-      where: {
-        publishedAt: { gte: this.cutoff(safeDays) },
-        ...(code ? { tag: code } : {}),
-      },
-      orderBy: { publishedAt: "desc" },
-      take: safeLimit,
-    });
+    let rows;
+    if (code) {
+      const words = ASSET_KEYWORDS[code] ?? [code.toLowerCase()];
+      const orFilters: Prisma.NewsWhereInput[] = [
+        { tag: code },
+        ...words.map((w) => ({
+          title: { contains: w, mode: "insensitive" as const },
+        })),
+      ];
+      rows = await this.prisma.news.findMany({
+        where: {
+          publishedAt: { gte: this.cutoff(safeDays) },
+          OR: orFilters,
+        },
+        orderBy: { publishedAt: "desc" },
+        take: safeLimit,
+      });
+      if (rows.length === 0) {
+        rows = await this.prisma.news.findMany({
+          where: {
+            publishedAt: { gte: this.cutoff(safeDays) },
+            tag: "MACRO",
+          },
+          orderBy: { publishedAt: "desc" },
+          take: safeLimit,
+        });
+      }
+    } else {
+      rows = await this.prisma.news.findMany({
+        where: { publishedAt: { gte: this.cutoff(safeDays) } },
+        orderBy: { publishedAt: "desc" },
+        take: safeLimit,
+      });
+    }
     return rows.map((r) => ({
       title: r.title,
       source: r.source,
