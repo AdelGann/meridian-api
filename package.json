@@ -1,0 +1,37 @@
+{
+  "name": "meridian-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Meridian API — NestJS: producto, auth, ingesta de datos y proxy al motor quant/ML en Python",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "start:dev": "tsc -p tsconfig.build.json && node dist/main.js",
+    "prisma:generate": "prisma generate",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.2.15",
+    "@nestjs/config": "4.0.4",
+    "@nestjs/core": "11.2.15",
+    "@nestjs/jwt": "11.0.2",
+    "@nestjs/platform-express": "11.2.15",
+    "@prisma/client": "6.19.3",
+    "fast-xml-parser": "5.12.2",
+    "http-proxy": "1.18.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.5",
+    "@types/http-proxy": "1.17.17",
+    "@types/node": "24.10.1",
+    "prisma": "6.19.3",
+    "typescript": "5.9.3"
+  },
+  "allowScripts": {
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "@prisma/client@6.19.3": true
+  }
+}
